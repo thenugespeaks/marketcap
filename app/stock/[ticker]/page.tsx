@@ -5,48 +5,7 @@ import { WatchlistButton } from "@/components/stock/WatchlistButton";
 import { formatPrice, formatChange, formatPercent, isPositive } from "@/lib/utils";
 import { ArrowUpRight, ArrowDownRight, Globe, Users, Building2 } from "lucide-react";
 import { notFound } from "next/navigation";
-import { getQuote, getQuoteSummary } from "@/lib/yahoo";
-
-async function getStockData(ticker: string) {
-  const [quote, summary] = await Promise.all([
-    getQuote(ticker),
-    getQuoteSummary(ticker),
-  ]);
-  if (!quote) return null;
-
-  const detail = summary?.summaryDetail;
-  const profile = summary?.assetProfile;
-  const keyStats = summary?.defaultKeyStatistics;
-
-  return {
-    ticker,
-    name: quote.shortName ?? quote.longName ?? ticker,
-    exchange: quote.exchange,
-    currency: quote.currency,
-    price: quote.regularMarketPrice,
-    previousClose: quote.regularMarketPreviousClose,
-    open: quote.regularMarketOpen,
-    change: quote.regularMarketChange,
-    changePercent: quote.regularMarketChangePercent,
-    dayLow: quote.regularMarketDayLow,
-    dayHigh: quote.regularMarketDayHigh,
-    volume: quote.regularMarketVolume,
-    avgVolume: quote.averageDailyVolume3Month,
-    marketCap: quote.marketCap,
-    fiftyTwoWeekLow: quote.fiftyTwoWeekLow,
-    fiftyTwoWeekHigh: quote.fiftyTwoWeekHigh,
-    peRatio: detail?.trailingPE ?? keyStats?.trailingEps ?? null,
-    dividendYield: detail?.dividendYield ?? null,
-    eps: keyStats?.trailingEps ?? null,
-    description: profile?.longBusinessSummary ?? null,
-    sector: profile?.sector ?? null,
-    industry: profile?.industry ?? null,
-    website: profile?.website ?? null,
-    employees: profile?.fullTimeEmployees ?? null,
-    afterHoursPrice: quote.postMarketPrice ?? null,
-    afterHoursChange: quote.postMarketChange ?? null,
-  };
-}
+import { getStockDetail } from "@/lib/stocks";
 
 export default async function StockPage({
   params,
@@ -55,7 +14,7 @@ export default async function StockPage({
 }) {
   const { ticker: rawTicker } = await params;
   const ticker = decodeURIComponent(rawTicker).toUpperCase();
-  const data = await getStockData(ticker);
+  const data = await getStockDetail(ticker);
 
   if (!data) notFound();
 
@@ -87,10 +46,10 @@ export default async function StockPage({
                 {formatChange(data.change)} ({formatPercent(data.changePercent)})
               </span>
             </div>
-            {data.afterHoursPrice && (
+            {data.afterHoursPrice != null && (
               <p className="mt-1 text-sm text-gray-500">
                 After hours: {formatPrice(data.afterHoursPrice)}{" "}
-                <span className={data.afterHoursChange >= 0 ? "text-green-600" : "text-red-500"}>
+                <span className={(data.afterHoursChange ?? 0) >= 0 ? "text-green-600" : "text-red-500"}>
                   ({formatChange(data.afterHoursChange)})
                 </span>
               </p>
@@ -109,11 +68,13 @@ export default async function StockPage({
           </div>
 
           {/* About */}
-          {data.description && (
+          {(data.description || data.sector || data.website) && (
             <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-900">
               <h2 className="mb-3 text-base font-semibold text-gray-900 dark:text-white">About {data.name}</h2>
-              <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-400 line-clamp-6">{data.description}</p>
-              <div className="mt-4 flex flex-wrap gap-4 text-sm text-gray-500">
+              {data.description && (
+                <p className="mb-4 text-sm leading-relaxed text-gray-600 dark:text-gray-400 line-clamp-6">{data.description}</p>
+              )}
+              <div className="flex flex-wrap gap-4 text-sm text-gray-500">
                 {data.sector && (
                   <span className="flex items-center gap-1">
                     <Building2 className="h-4 w-4" /> {data.sector}

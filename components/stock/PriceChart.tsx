@@ -25,7 +25,8 @@ const RANGES: Range[] = ["1D", "5D", "1M", "6M", "1Y", "5Y"];
 
 function formatDate(dateStr: string, range: Range): string {
   const d = new Date(dateStr);
-  if (range === "1D" || range === "5D") return format(d, "MMM d");
+  if (range === "1D") return format(d, "h:mm a");
+  if (range === "5D") return format(d, "MMM d, h a");
   if (range === "1M" || range === "6M") return format(d, "MMM d");
   return format(d, "MMM yyyy");
 }

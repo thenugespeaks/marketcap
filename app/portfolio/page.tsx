@@ -36,11 +36,15 @@ export default function PortfolioPage() {
 
   async function loadHoldings() {
     const raw: Holding[] = await fetch("/api/portfolio").then((r) => r.json());
+    const tickers = [...new Set(raw.map((h) => h.ticker.toUpperCase()))];
+    const quotes: { ticker: string; name: string; price: number | null }[] = tickers.length
+      ? await fetch(`/api/quotes?symbols=${tickers.map(encodeURIComponent).join(",")}`)
+          .then((r) => r.json())
+          .catch(() => [])
+      : [];
     const enriched = await Promise.all(
       raw.map(async (h) => {
-        const quote = await fetch(`/api/stock/${h.ticker}`)
-          .then((r) => r.json())
-          .catch(() => null);
+        const quote = quotes.find((q) => q.ticker === h.ticker.toUpperCase()) ?? null;
         const currentPrice = quote?.price ?? null;
         const value = currentPrice != null ? currentPrice * h.shares : null;
         const cost = h.buyPrice * h.shares;

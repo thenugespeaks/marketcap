@@ -17,17 +17,11 @@ export function TrendingStrip() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all(
-      TRENDING_TICKERS.map((t) =>
-        fetch(`/api/stock/${t}`)
-          .then((r) => r.json())
-          .then((d) => ({ ticker: t, name: d.name, price: d.price, changePercent: d.changePercent }))
-          .catch(() => ({ ticker: t, name: t, price: null, changePercent: null }))
-      )
-    ).then((results) => {
-      setStocks(results);
-      setLoading(false);
-    });
+    fetch(`/api/quotes?symbols=${TRENDING_TICKERS.join(",")}`)
+      .then((r) => r.json())
+      .then((results: QuoteData[]) => setStocks(results))
+      .catch(() => setStocks(TRENDING_TICKERS.map((t) => ({ ticker: t, name: t, price: null, changePercent: null }))))
+      .finally(() => setLoading(false));
   }, []);
 
   if (loading) {

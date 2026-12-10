@@ -1,22 +1,16 @@
-import { getMultipleQuotes, INDEX_TICKERS } from "@/lib/yahoo";
-import { NextRequest } from "next/server";
+import { getQuoteRows } from "@/lib/stocks";
+import { INDEX_TICKERS } from "@/lib/constants";
 
-export const revalidate = 60;
+export async function GET() {
+  const rows = await getQuoteRows(INDEX_TICKERS.map((i) => i.symbol));
 
-export async function GET(_req: NextRequest) {
-  const symbols = INDEX_TICKERS.map((i) => i.symbol);
-  const quotes = await getMultipleQuotes(symbols);
-
-  const data = INDEX_TICKERS.map((index, i) => {
-    const q = quotes[i]?.data;
-    return {
+  return Response.json(
+    INDEX_TICKERS.map((index, i) => ({
       symbol: index.symbol,
       name: index.name,
-      price: q?.regularMarketPrice ?? null,
-      change: q?.regularMarketChange ?? null,
-      changePercent: q?.regularMarketChangePercent ?? null,
-    };
-  });
-
-  return Response.json(data);
+      price: rows[i].price,
+      change: rows[i].change,
+      changePercent: rows[i].changePercent,
+    }))
+  );
 }

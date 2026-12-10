@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { formatPrice, formatPercent, formatVolume, isPositive } from "@/lib/utils";
+import { formatPrice, formatPercent, isPositive } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +14,6 @@ interface Mover {
   price: number;
   change: number;
   changePercent: number;
-  volume: number;
 }
 
 export function MoversTable() {
@@ -31,7 +30,7 @@ export function MoversTable() {
   }, [tab]);
 
   const tabs: { key: Tab; label: string }[] = [
-    { key: "active", label: "Most Active" },
+    { key: "active", label: "Biggest Moves" },
     { key: "gainers", label: "Gainers" },
     { key: "losers", label: "Losers" },
   ];
@@ -78,9 +77,6 @@ export function MoversTable() {
                   <p className={`text-xs font-medium ${pos ? "text-green-600" : "text-red-500"}`}>
                     {formatPercent(m.changePercent)}
                   </p>
-                </div>
-                <div className="ml-8 text-right text-xs text-gray-400 w-16 shrink-0 hidden sm:block">
-                  {formatVolume(m.volume)}
                 </div>
               </Link>
             );

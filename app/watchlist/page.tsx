@@ -30,14 +30,10 @@ export default function WatchlistPage() {
       .then((r) => r.json())
       .then((t: string[]) => {
         setTickers(t);
-        return Promise.all(
-          t.map((ticker) =>
-            fetch(`/api/stock/${ticker}`)
-              .then((r) => r.json())
-              .then((d) => ({ ticker, name: d.name, price: d.price, change: d.change, changePercent: d.changePercent }))
-              .catch(() => ({ ticker, name: ticker, price: null, change: null, changePercent: null }))
-          )
-        );
+        if (t.length === 0) return [];
+        return fetch(`/api/quotes?symbols=${t.map(encodeURIComponent).join(",")}`)
+          .then((r) => r.json())
+          .catch(() => t.map((ticker) => ({ ticker, name: ticker, price: null, change: null, changePercent: null })));
       })
       .then((rows) => { setStocks(rows); setLoading(false); })
       .catch(() => setLoading(false));
