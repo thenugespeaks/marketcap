@@ -1,11 +1,11 @@
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import { getDb } from "@/lib/db";
 
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
-  const items = await prisma.watchlistItem.findMany({
+  const items = await getDb().watchlistItem.findMany({
     where: { userId: session.user.id },
     orderBy: { addedAt: "desc" },
   });
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   const { ticker } = await req.json();
   if (!ticker) return Response.json({ error: "Ticker required" }, { status: 400 });
 
-  await prisma.watchlistItem.upsert({
+  await getDb().watchlistItem.upsert({
     where: { userId_ticker: { userId: session.user.id, ticker: ticker.toUpperCase() } },
     create: { userId: session.user.id, ticker: ticker.toUpperCase() },
     update: {},
@@ -34,7 +34,7 @@ export async function DELETE(req: Request) {
   if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
   const { ticker } = await req.json();
-  await prisma.watchlistItem.deleteMany({
+  await getDb().watchlistItem.deleteMany({
     where: { userId: session.user.id, ticker: ticker.toUpperCase() },
   });
 

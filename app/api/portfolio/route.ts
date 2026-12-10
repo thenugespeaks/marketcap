@@ -1,11 +1,11 @@
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import { getDb } from "@/lib/db";
 
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
-  const holdings = await prisma.portfolioHolding.findMany({
+  const holdings = await getDb().portfolioHolding.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "asc" },
   });
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "ticker, shares, buyPrice required" }, { status: 400 });
   }
 
-  const holding = await prisma.portfolioHolding.create({
+  const holding = await getDb().portfolioHolding.create({
     data: {
       ticker: ticker.toUpperCase(),
       shares: parseFloat(shares),
@@ -39,7 +39,7 @@ export async function DELETE(req: Request) {
   if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await req.json();
-  await prisma.portfolioHolding.deleteMany({
+  await getDb().portfolioHolding.deleteMany({
     where: { id, userId: session.user.id },
   });
 

@@ -1,6 +1,7 @@
+// No custom `output`: OpenNext patches the default @prisma/client location so
+// it can run on Cloudflare Workers, and can't find a client generated elsewhere.
 generator client {
   provider = "prisma-client-js"
-  output   = "../app/generated/prisma"
 }
 
 datasource db {
